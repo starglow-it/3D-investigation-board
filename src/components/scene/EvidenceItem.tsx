@@ -29,6 +29,7 @@ export function EvidenceItem({ node }: EvidenceItemProps) {
   const selected = useBoardStore((state) => state.selectedIds.includes(node.id))
   const connectionMode = useBoardStore((state) => state.connectionMode)
   const connectingFrom = useBoardStore((state) => state.connectingFrom)
+  const interactionMode = useBoardStore((state) => state.interactionMode)
   const texture = useMemo(() => createEvidenceTexture(node), [node])
   const pinMaterial = pinColors[node.pinColor]
 
@@ -52,7 +53,7 @@ export function EvidenceItem({ node }: EvidenceItemProps) {
   })
 
   const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
-    if (event.button !== 0 || connectionMode) return
+    if (event.button !== 0 || interactionMode !== 'select') return
     event.stopPropagation()
     dragging.current = true
     useBoardStore.getState().checkpoint()
@@ -100,7 +101,7 @@ export function EvidenceItem({ node }: EvidenceItemProps) {
       onPointerOut={() => setHovered(false)}
       onClick={(event) => {
         event.stopPropagation()
-        if (!connectionMode) useBoardStore.getState().selectNode(node.id, event.shiftKey)
+        if (interactionMode === 'select') useBoardStore.getState().selectNode(node.id, event.shiftKey)
       }}
     >
       {selected && (
@@ -157,4 +158,3 @@ export function EvidenceItem({ node }: EvidenceItemProps) {
     </group>
   )
 }
-

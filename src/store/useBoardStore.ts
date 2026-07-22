@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { initialConnections, initialNodes } from '../data/initialCase'
-import type { BoardSnapshot, EvidenceConnection, EvidenceNode, EvidenceType } from '../types'
+import type { BoardSnapshot, EvidenceConnection, EvidenceNode, EvidenceType, InteractionMode, LassoRect, ViewMode } from '../types'
 
-const STORAGE_KEY = 'nocturne-board-v1'
+const STORAGE_KEY = 'casebook-blackwood-v2'
 const MAX_HISTORY = 60
 
 const cloneSnapshot = (nodes: EvidenceNode[], connections: EvidenceConnection[]): BoardSnapshot => ({
@@ -43,8 +43,16 @@ interface BoardState {
   future: BoardSnapshot[]
   inspectorOpen: boolean
   helpOpen: boolean
+  interactionMode: InteractionMode
+  viewMode: ViewMode
+  filterStatus: EvidenceNode['metadata']['status'] | 'all'
+  filterType: EvidenceType | 'all'
+  filterQuery: string
+  zoomLevel: number
+  lassoRect: LassoRect | null
   checkpoint: () => void
   selectNode: (id: string, additive?: boolean) => void
+  selectMany: (ids: string[]) => void
   clearSelection: () => void
   moveNode: (id: string, position: [number, number, number]) => void
   updateNode: (id: string, patch: Partial<EvidenceNode>) => void
@@ -59,6 +67,14 @@ interface BoardState {
   resetBoard: () => void
   setInspectorOpen: (open: boolean) => void
   setHelpOpen: (open: boolean) => void
+  setInteractionMode: (mode: InteractionMode) => void
+  setViewMode: (mode: ViewMode) => void
+  setFilterStatus: (status: BoardState['filterStatus']) => void
+  setFilterType: (type: BoardState['filterType']) => void
+  setFilterQuery: (query: string) => void
+  clearFilters: () => void
+  setZoomLevel: (level: number) => void
+  setLassoRect: (rect: LassoRect | null) => void
 }
 
 const makeId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`
@@ -66,13 +82,20 @@ const makeId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}
 export const useBoardStore = create<BoardState>((set, get) => ({
   nodes: savedBoard?.nodes ?? initialNodes,
   connections: savedBoard?.connections ?? initialConnections,
-  selectedIds: [],
+  selectedIds: ['crime-scene'],
   connectionMode: false,
   connectingFrom: null,
   history: [],
   future: [],
   inspectorOpen: true,
   helpOpen: false,
+  interactionMode: 'select',
+  viewMode: 'board',
+  filterStatus: 'all',
+  filterType: 'all',
+  filterQuery: '',
+  zoomLevel: 100,
+  lassoRect: null,
 
   checkpoint: () => {
     const { nodes, connections, history } = get()
@@ -90,6 +113,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       : [id],
     inspectorOpen: true,
   })),
+
+  selectMany: (ids) => set({ selectedIds: ids, inspectorOpen: ids.length > 0 }),
 
   clearSelection: () => set({ selectedIds: [] }),
 
@@ -166,13 +191,17 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   toggleConnectionMode: (force) => set((state) => {
     const enabled = force ?? !state.connectionMode
-    return { connectionMode: enabled, connectingFrom: enabled ? state.connectingFrom : null }
+    return {
+      connectionMode: enabled,
+      connectingFrom: enabled ? state.connectingFrom : null,
+      interactionMode: enabled ? 'connect' : 'select',
+    }
   }),
 
   choosePin: (nodeId) => {
     const state = get()
     if (!state.connectionMode) {
-      set({ connectionMode: true, connectingFrom: nodeId, selectedIds: [nodeId] })
+      set({ connectionMode: true, connectingFrom: nodeId, selectedIds: [nodeId], interactionMode: 'connect' })
       return
     }
     if (!state.connectingFrom) {
@@ -206,6 +235,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       connections: [...current.connections, connection],
       connectingFrom: null,
       connectionMode: false,
+      interactionMode: 'select',
       selectedIds: [nodeId],
     }))
   },
@@ -241,14 +271,32 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     set({
       nodes: structuredClone(initialNodes),
       connections: structuredClone(initialConnections),
-      selectedIds: [],
+      selectedIds: ['crime-scene'],
       connectionMode: false,
       connectingFrom: null,
+      interactionMode: 'select',
+      viewMode: 'board',
+      filterStatus: 'all',
+      filterType: 'all',
+      filterQuery: '',
+      zoomLevel: 100,
     })
   },
 
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
   setHelpOpen: (helpOpen) => set({ helpOpen }),
+  setInteractionMode: (interactionMode) => set({
+    interactionMode,
+    connectionMode: interactionMode === 'connect',
+    connectingFrom: interactionMode === 'connect' ? get().connectingFrom : null,
+  }),
+  setViewMode: (viewMode) => set({ viewMode }),
+  setFilterStatus: (filterStatus) => set({ filterStatus }),
+  setFilterType: (filterType) => set({ filterType }),
+  setFilterQuery: (filterQuery) => set({ filterQuery }),
+  clearFilters: () => set({ filterStatus: 'all', filterType: 'all', filterQuery: '' }),
+  setZoomLevel: (zoomLevel) => set({ zoomLevel: Math.max(55, Math.min(165, zoomLevel)) }),
+  setLassoRect: (lassoRect) => set({ lassoRect }),
 }))
 
 let saveTimer: number | undefined
@@ -258,4 +306,3 @@ useBoardStore.subscribe((state) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes: state.nodes, connections: state.connections }))
   }, 250)
 })
-

@@ -21,8 +21,17 @@ export function useKeyboardShortcuts() {
         store.deleteSelected()
       } else if (event.key.toLowerCase() === 'c') {
         store.toggleConnectionMode()
+      } else if (event.key.toLowerCase() === 'l') {
+        store.setInteractionMode('lasso')
+      } else if (event.key.toLowerCase() === 't') {
+        store.setViewMode(store.viewMode === 'timeline' ? 'board' : 'timeline')
+      } else if (event.key.toLowerCase() === 'g') {
+        store.setViewMode(store.viewMode === 'graph' ? 'board' : 'graph')
       } else if (event.key === 'Escape') {
         store.toggleConnectionMode(false)
+        store.setInteractionMode('select')
+        store.setViewMode('board')
+        store.setLassoRect(null)
         store.clearSelection()
       } else if (event.key === '?') {
         store.setHelpOpen(!store.helpOpen)

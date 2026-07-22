@@ -13,6 +13,9 @@ A cinematic, browser-based investigation workspace built with React, Three.js, R
 - Editable inspector for titles, summaries, source context, status, confidence, and investigator notes
 - Complete undo/redo history, keyboard shortcuts, JSON export, and automatic local persistence
 - Responsive interface with an included Blackwood demo investigation
+- Casebook-style navigation with a compact item inspector, minimap, zoom, fullscreen, and collaborator presence
+- Real lasso selection, evidence search and filters, plus interactive timeline and graph-summary views
+- A dense 20-item Blackwood dossier with 24 labeled physical connections and scene-specific procedural artwork
 
 ## Run locally
 
@@ -37,7 +40,9 @@ npm run preview
 | Zoom | Mouse wheel / trackpad |
 | Move evidence | Drag evidence card |
 | Multi-select | Shift + click |
+| Lasso select | `L`, then drag a rectangle |
 | Connect | `C`, then click two pins |
+| Timeline / graph | `T` / `G` |
 | Duplicate | `Ctrl/Cmd + D` |
 | Undo / redo | `Ctrl/Cmd + Z` / `Ctrl/Cmd + Shift + Z` |
 | Delete | `Delete` or `Backspace` |
