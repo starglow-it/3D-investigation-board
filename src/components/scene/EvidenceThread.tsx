@@ -59,6 +59,9 @@ function getPinPosition(nodeId: string) {
 export function EvidenceThread({ connection }: EvidenceThreadProps) {
   const mesh = useRef<Mesh>(null)
   const lastUpdate = useRef(0)
+  const settledFrames = useRef(0)
+  const lastStart = useRef(new Vector3())
+  const lastEnd = useRef(new Vector3())
   const selectedIds = useBoardStore((state) => state.selectedIds)
   const highlighted = selectedIds.includes(connection.from) || selectedIds.includes(connection.to)
   const solver = useRef<VerletRope | null>(null)
@@ -76,6 +79,8 @@ export function EvidenceThread({ connection }: EvidenceThreadProps) {
   const initialGeometry = useMemo(() => {
     const start = getPinPosition(connection.from)
     const end = getPinPosition(connection.to)
+    lastStart.current.copy(start)
+    lastEnd.current.copy(end)
     solver.current = new VerletRope(start, end, { particleCount: PARTICLE_COUNT })
     return new TubeGeometry(new CatmullRomCurve3(solver.current.points), PARTICLE_COUNT * 2, 0.027, 6, false)
   }, [connection.from, connection.to])
@@ -89,12 +94,22 @@ export function EvidenceThread({ connection }: EvidenceThreadProps) {
     if (!mesh.current || !solver.current) return
     const start = getPinPosition(connection.from)
     const end = getPinPosition(connection.to)
-    solver.current.step(start, end, delta, state.clock.elapsedTime)
+    const endpointsMoved = start.distanceToSquared(lastStart.current) > 0.000002 || end.distanceToSquared(lastEnd.current) > 0.000002
+    if (endpointsMoved) {
+      settledFrames.current = 0
+      lastStart.current.copy(start)
+      lastEnd.current.copy(end)
+    } else {
+      settledFrames.current += 1
+    }
 
     material.uniforms.uTime.value = state.clock.elapsedTime
     material.uniforms.uGlow.value += ((highlighted ? 1 : 0) - material.uniforms.uGlow.value) * (1 - Math.exp(-delta * 7))
+    if (settledFrames.current > 110) return
 
-    if (state.clock.elapsedTime - lastUpdate.current > 1 / 45) {
+    solver.current.step(start, end, delta, state.clock.elapsedTime)
+
+    if (state.clock.elapsedTime - lastUpdate.current > 1 / 30) {
       lastUpdate.current = state.clock.elapsedTime
       const curve = new CatmullRomCurve3(solver.current.points, false, 'catmullrom', 0.35)
       const geometry = new TubeGeometry(curve, PARTICLE_COUNT * 2, highlighted ? 0.035 : 0.028, 6, false)

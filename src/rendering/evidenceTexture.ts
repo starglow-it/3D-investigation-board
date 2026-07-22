@@ -112,6 +112,106 @@ function drawObjectPhoto(ctx: CanvasRenderingContext2D, x: number, y: number, wi
   ctx.restore()
 }
 
+function photoBackdrop(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  const gradient = ctx.createLinearGradient(x, y, x, y + height)
+  gradient.addColorStop(0, '#4b4a43')
+  gradient.addColorStop(0.56, '#262927')
+  gradient.addColorStop(1, '#111413')
+  ctx.fillStyle = gradient
+  ctx.fillRect(x, y, width, height)
+  ctx.fillStyle = 'rgba(222,182,111,.16)'
+  ctx.beginPath()
+  ctx.ellipse(x + width * 0.22, y + height * 0.18, width * 0.22, height * 0.28, 0, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+function drawVehicle(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  photoBackdrop(ctx, x, y, width, height)
+  ctx.fillStyle = '#0c1112'
+  ctx.beginPath()
+  ctx.moveTo(x + width * 0.14, y + height * 0.67)
+  ctx.lineTo(x + width * 0.25, y + height * 0.48)
+  ctx.lineTo(x + width * 0.68, y + height * 0.43)
+  ctx.lineTo(x + width * 0.86, y + height * 0.65)
+  ctx.lineTo(x + width * 0.82, y + height * 0.78)
+  ctx.lineTo(x + width * 0.18, y + height * 0.8)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#a8b0a9'
+  ctx.beginPath(); ctx.arc(x + width * 0.28, y + height * 0.79, height * 0.09, 0, Math.PI * 2); ctx.fill()
+  ctx.beginPath(); ctx.arc(x + width * 0.72, y + height * 0.77, height * 0.09, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = '#f3d19a'
+  ctx.shadowColor = '#ffdca7'; ctx.shadowBlur = 18
+  ctx.fillRect(x + width * 0.12, y + height * 0.64, width * 0.07, height * 0.05)
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = 'rgba(215,221,213,.42)'; ctx.lineWidth = 3
+  for (let index = 0; index < 5; index += 1) {
+    ctx.beginPath(); ctx.moveTo(x, y + height * (0.82 + index * 0.04)); ctx.lineTo(x + width, y + height * (0.77 + index * 0.04)); ctx.stroke()
+  }
+}
+
+function drawBuilding(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  photoBackdrop(ctx, x, y, width, height)
+  ctx.fillStyle = '#181c1b'; ctx.fillRect(x + width * 0.14, y + height * 0.12, width * 0.72, height * 0.88)
+  ctx.fillStyle = '#4a4941'
+  for (let row = 0; row < 3; row += 1) for (let column = 0; column < 4; column += 1) {
+    ctx.fillRect(x + width * (0.2 + column * 0.15), y + height * (0.2 + row * 0.22), width * 0.085, height * 0.115)
+  }
+  ctx.strokeStyle = '#888275'; ctx.lineWidth = 6
+  ctx.beginPath(); ctx.moveTo(x + width * 0.74, y + height * 0.08); ctx.lineTo(x + width * 0.74, y + height); ctx.stroke()
+  for (let row = 0; row < 4; row += 1) {
+    ctx.beginPath(); ctx.moveTo(x + width * 0.62, y + height * (0.22 + row * .18)); ctx.lineTo(x + width * .78, y + height * (0.3 + row * .18)); ctx.stroke()
+  }
+}
+
+function drawInterior(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  photoBackdrop(ctx, x, y, width, height)
+  ctx.fillStyle = '#20211e'
+  ctx.beginPath(); ctx.moveTo(x, y + height * .2); ctx.lineTo(x + width * .5, y + height * .38); ctx.lineTo(x + width, y + height * .2); ctx.lineTo(x + width, y + height); ctx.lineTo(x, y + height); ctx.closePath(); ctx.fill()
+  ctx.fillStyle = '#090b0b'; ctx.fillRect(x + width * .34, y + height * .2, width * .33, height * .52)
+  ctx.fillStyle = '#8b6a3b'; ctx.shadowColor = '#cf9b51'; ctx.shadowBlur = 25
+  ctx.fillRect(x + width * .39, y + height * .26, width * .1, height * .16)
+  ctx.fillRect(x + width * .54, y + height * .3, width * .08, height * .12)
+  ctx.shadowBlur = 0
+  ctx.fillStyle = '#111412'; ctx.fillRect(x + width * .18, y + height * .65, width * .64, height * .14)
+  ctx.strokeStyle = '#54544c'; ctx.lineWidth = 5
+  ctx.beginPath(); ctx.moveTo(x + width * .28, y + height * .79); ctx.lineTo(x + width * .22, y + height); ctx.moveTo(x + width * .72, y + height * .79); ctx.lineTo(x + width * .79, y + height); ctx.stroke()
+}
+
+function drawFiber(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  const gradient = ctx.createRadialGradient(x + width / 2, y + height / 2, 5, x + width / 2, y + height / 2, width * .6)
+  gradient.addColorStop(0, '#74766f'); gradient.addColorStop(1, '#222624')
+  ctx.fillStyle = gradient; ctx.fillRect(x, y, width, height)
+  ctx.strokeStyle = '#111513'; ctx.lineCap = 'round'
+  for (let index = 0; index < 42; index += 1) {
+    ctx.lineWidth = 2 + Math.random() * 5
+    ctx.beginPath(); ctx.moveTo(x + width * (.22 + Math.random() * .2), y + height * (.28 + Math.random() * .42));
+    ctx.bezierCurveTo(x + width * .42, y + Math.random() * height, x + width * .61, y + Math.random() * height, x + width * (.62 + Math.random() * .18), y + height * (.3 + Math.random() * .42)); ctx.stroke()
+  }
+}
+
+function drawKey(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  photoBackdrop(ctx, x, y, width, height)
+  ctx.save(); ctx.translate(x + width * .52, y + height * .45); ctx.rotate(-.16)
+  ctx.fillStyle = '#9d7445'; ctx.strokeStyle = '#d0a56b'; ctx.lineWidth = 6
+  ctx.beginPath(); ctx.roundRect(-width * .2, -height * .26, width * .4, height * .48, 18); ctx.fill(); ctx.stroke()
+  ctx.fillStyle = '#221c16'; ctx.font = `700 ${Math.round(height * .22)}px Georgia`; ctx.textAlign = 'center'; ctx.fillText('4B', 0, height * .04)
+  ctx.strokeStyle = '#8b8172'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(0, height * .23); ctx.lineTo(0, height * .44); ctx.lineTo(width * .13, height * .44); ctx.stroke()
+  ctx.restore()
+}
+
+function drawBlueprint(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+  ctx.fillStyle = '#c9c0ad'; ctx.fillRect(x, y, width, height)
+  ctx.strokeStyle = 'rgba(62,59,52,.65)'; ctx.lineWidth = 4
+  ctx.strokeRect(x + width * .08, y + height * .1, width * .84, height * .78)
+  ctx.beginPath(); ctx.moveTo(x + width * .42, y + height * .1); ctx.lineTo(x + width * .42, y + height * .88); ctx.moveTo(x + width * .08, y + height * .53); ctx.lineTo(x + width * .92, y + height * .53); ctx.stroke()
+  ctx.lineWidth = 2
+  for (let index = 0; index < 6; index += 1) {
+    ctx.strokeRect(x + width * (.13 + index * .12), y + height * .18, width * .07, height * .12)
+  }
+  ctx.fillStyle = '#8f2830'; ctx.beginPath(); ctx.arc(x + width * .68, y + height * .67, 13, 0, Math.PI * 2); ctx.fill()
+}
+
 function drawMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
   ctx.fillStyle = '#aeb7a6'
   ctx.fillRect(x, y, width, height)
@@ -174,9 +274,16 @@ function drawBase(ctx: CanvasRenderingContext2D, node: EvidenceNode, width: numb
   } else if (node.type === 'photo') {
     ctx.fillStyle = '#f0ede4'
     ctx.fillRect(42, 42, width - 84, Math.round(height * 0.6))
-    drawObjectPhoto(ctx, 60, 60, width - 120, Math.round(height * 0.6) - 36)
+    const photoArgs = [ctx, 60, 60, width - 120, Math.round(height * 0.6) - 36] as const
+    if (node.visual === 'vehicle') drawVehicle(...photoArgs)
+    else if (node.visual === 'building') drawBuilding(...photoArgs)
+    else if (node.visual === 'interior') drawInterior(...photoArgs)
+    else if (node.visual === 'fiber') drawFiber(...photoArgs)
+    else if (node.visual === 'key') drawKey(...photoArgs)
+    else drawObjectPhoto(...photoArgs)
   } else if (node.type === 'location') {
-    drawMap(ctx, 40, 44, width - 80, Math.round(height * 0.58))
+    if (node.visual === 'blueprint') drawBlueprint(ctx, 40, 44, width - 80, Math.round(height * 0.58))
+    else drawMap(ctx, 40, 44, width - 80, Math.round(height * 0.58))
   } else if (node.type === 'fingerprint') {
     drawFingerprint(ctx, 40, 44, width - 80, Math.round(height * 0.6))
   } else if (node.type === 'clipping') {
@@ -276,4 +383,3 @@ export function createEvidenceTexture(node: EvidenceNode, onReady?: (texture: Ca
   }
   return texture
 }
-
